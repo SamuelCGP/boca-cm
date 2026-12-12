@@ -17,6 +17,9 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Last modified 24/oct/2017 by cassio@ime.usp.br
 require_once('db.php');
+// BOCA-CM: dates typed and shown in the pages must be in the local time, not in UTC
+require_once(dirname(__FILE__) . '/bocacm.php');
+bocacmSetTimezone();
 define("dbcompat_1_4_1",true);
 
 

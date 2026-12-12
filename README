@@ -10,7 +10,11 @@ team's Runs page, based on CodeMirror 5:
   * "Send" asks for the file name (with a suggestion) and submits the code through
     the same upload used by the original BOCA - the server side is unchanged;
   * "[edit]" next to a previous run opens its code in a new tab;
-  * "Open file" loads a local file into the editor.
+  * "Open file" loads a local file into the editor;
+  * "Refresh results" reloads the page to see new answers.
+
+It also uses the local time zone instead of UTC for contest dates (see "Fuso
+horario" in the installation guide).
 
 and with the number of passed tests of each run:
 

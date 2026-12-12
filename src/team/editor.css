@@ -17,6 +17,11 @@
   height: 450px; border: 1px solid #8888cc; font-size: 14px;
   font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
 }
-#bocacm-actions { text-align: center; padding: 8px 0; }
+#bocacm-send {
+  margin-left: auto; padding: 6px 28px; cursor: pointer;
+  background: #1e7e34; color: #fff; border: 1px solid #155d27; border-radius: 4px;
+  font-size: 110%; font-weight: bold;
+}
+#bocacm-send:hover, #bocacm-send:focus { background: #155d27; }
 .bocacm-warning { background: #fff3cd; border: 1px solid #e0c060; padding: 6px 10px; margin: 6px 0; }
 .bocacm-hidden { display: none; }

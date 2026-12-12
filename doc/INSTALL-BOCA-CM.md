@@ -207,6 +207,24 @@ pare o `boca-autojudge` que está rodando (Ctrl+C no terminal dele) e inicie de 
 Runs corrigidas por um autojudge sem o BOCA-CM continuam funcionando normalmente, só não
 mostram a contagem.
 
+### 10. Remova o Python 2 das linguagens
+
+Algumas versões do BOCA cadastram o Python 2 em toda prova nova, mesmo quando ele não está
+instalado no servidor. Para que as **próximas provas** sejam criadas sem ele:
+
+```bash
+sudo sed -i "/\['name'\]='Python2'/,/DBNewLanguage/d" /var/www/boca/src/fcontest.php
+grep -c Python2 /var/www/boca/src/fcontest.php
+php -l /var/www/boca/src/fcontest.php
+```
+
+O `grep` deve mostrar `0`. Se a sua versão do BOCA já não cadastra o Python 2, o comando não
+muda nada.
+
+Nas **provas que já existem**, entre como admin, abra **Languages** e clique no número da
+linguagem Python 2. **Isso também apaga as submissões feitas nessa linguagem**, então não faça
+durante uma prova.
+
 ---
 
 ## Teste rápido

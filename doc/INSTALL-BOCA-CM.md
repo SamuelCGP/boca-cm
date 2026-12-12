@@ -14,7 +14,8 @@ Há dois caminhos:
 Os dois terminam na mesma etapa: **[Aplicar os arquivos do BOCA-CM](#aplicar-os-arquivos-do-boca-cm)**.
 
 > Versões testadas: BOCA **1.5.21** (pacote do PPA) e **1.5.24** (código-fonte), no Ubuntu 24.04.
-> Os arquivos que o BOCA-CM substitui são idênticos nessas duas versões.
+> Os arquivos que o BOCA-CM substitui são idênticos nessas duas versões, exceto `globals.php`,
+> que pode diferir em uma linha (veja o passo 3).
 
 ---
 
@@ -90,12 +91,12 @@ sudo cp -a /var/www/boca/src /var/www/boca/src.bkp
 
 ### 3. Verifique se os arquivos instalados são os originais
 
-O BOCA-CM substitui cinco arquivos do BOCA. Os comandos abaixo comparam os arquivos instalados
+O BOCA-CM substitui seis arquivos do BOCA. Os comandos abaixo comparam os arquivos instalados
 com a versão original em que o BOCA-CM foi baseado:
 
 ```bash
 cd ~/boca-cm
-for f in team/run.php admin/run.php private/autojudging.php reload.js footnote.php; do
+for f in team/run.php admin/run.php private/autojudging.php globals.php reload.js footnote.php; do
   echo "== $f"
   git show 5a6232c:src/$f | sudo diff -q - /var/www/boca/src/$f && echo "   OK: igual ao original"
 done
@@ -106,11 +107,13 @@ done
   localmente. Copiar o arquivo do BOCA-CM descartaria essas diferenças. Veja o que muda com
   `git show 5a6232c:src/team/run.php | sudo diff - /var/www/boca/src/team/run.php` antes de
   continuar.
+- **Só `globals.php` "differ", no BOCA 1.5.21**: se a única diferença for a linha com
+  `is_file($dir)`, é uma correção do próprio BOCA 1.5.24 e pode seguir.
 
 ### 4. Confira a sintaxe dos arquivos PHP
 
 ```bash
-for f in team/run.php admin/run.php private/autojudging.php bocacm.php footnote.php; do
+for f in team/run.php admin/run.php private/autojudging.php bocacm.php globals.php footnote.php; do
   php -l ~/boca-cm/src/$f
 done
 ```
@@ -125,7 +128,7 @@ sudo cp -r codemirror /var/www/boca/src/
 sudo cp team/run.php team/editor.js team/editor.css /var/www/boca/src/team/
 sudo cp admin/run.php /var/www/boca/src/admin/
 sudo cp private/autojudging.php /var/www/boca/src/private/
-sudo cp bocacm.php reload.js footnote.php /var/www/boca/src/
+sudo cp bocacm.php globals.php reload.js footnote.php /var/www/boca/src/
 ```
 
 > **De `private/`, copie só o `autojudging.php`.** O resto dessa pasta guarda a configuração
@@ -153,7 +156,7 @@ parecido com isto (com a sua versão do BOCA):
 <?php
 $BOCAVERSION='boca-1.5.21';
 $YEAR='2024';
-$BOCACMVERSION='1.1.0';
+$BOCACMVERSION='1.2.0';
 ?>
 ```
 
@@ -171,7 +174,7 @@ Não é preciso reiniciar o Apache.
 ### 8. Impeça que o `apt` desfaça a instalação
 
 Os arquivos do BOCA vêm no pacote `boca-common`. Uma atualização desse pacote
-(`apt upgrade`) sobrescreve `run.php`, `reload.js`, `footnote.php` e `versionnum.php`. O
+(`apt upgrade`) sobrescreve `run.php`, `globals.php`, `reload.js`, `footnote.php` e `versionnum.php`. O
 editor some, e a falta da variável de versão gera avisos no rodapé. Para evitar isso,
 bloqueie o pacote:
 
@@ -209,12 +212,12 @@ mostram a contagem.
 ## Teste rápido
 
 1. Abra `http://IP-DO-SERVIDOR/boca` e pressione **Ctrl+F5** para ignorar o cache. O rodapé
-   deve mostrar **"BOCA-CM 1.0.0 (based on BOCA ...)"**.
+   deve mostrar **"BOCA-CM 1.2.0 (based on BOCA ...)"**.
 2. Como admin, garanta que há uma prova ativa com pelo menos um problema, as linguagens e um
    usuário do tipo *team*.
 3. Entre como o time e abra **Runs**. O editor aparece abaixo da tabela.
-4. Escreva uma solução, escolha problema e linguagem, clique em **Send** e confirme o nome do
-   arquivo. A run deve aparecer na tabela e ser corrigida pelo autojudge.
+4. Escreva uma solução, escolha problema e linguagem, clique em **Send** (botão
+   verde acima do editor) e confirme o nome do arquivo. A run deve aparecer na tabela e ser corrigida pelo autojudge.
 5. Clique em **[edit]** na run enviada. O código abre numa aba nova do editor.
 6. Fique uns 2 minutos sem digitar. A página recarrega e as abas continuam lá.
 7. Como admin, abra **Runs**. A coluna **AJ** da run corrigida mostra a contagem, por exemplo
@@ -222,6 +225,31 @@ mostram a contagem.
 8. No quadro de opções acima da tabela, marque **Show the number of passed tests to teams** e
    clique em **Save options**. Em até 15 segundos, a tela de Runs do time passa a mostrar,
    por exemplo, `NO - Wrong answer (3/10 tests)`.
+
+9. Na tela **Runs** do time, clique em **Refresh results**. A página recarrega e o código do
+   editor continua lá. As respostas podem levar até 15 segundos para aparecer.
+10. Como admin, abra **Contest**. A hora de início deve estar no horário local.
+
+### Fuso horário
+
+Sem fuso configurado, o PHP usa UTC. Uma prova marcada para as 14:00 começava, na prática, às
+11:00 de Brasília, e uma duração de 360 minutos virava 180. O BOCA-CM escolhe o fuso nesta
+ordem:
+
+1. o arquivo `/var/www/boca/src/private/bocacm-timezone.config`, se existir;
+2. o fuso do PHP ou do servidor, se não for UTC;
+3. `America/Sao_Paulo`.
+
+Para usar outro fuso, por exemplo o de Manaus:
+
+```bash
+echo America/Manaus | sudo tee /var/www/boca/src/private/bocacm-timezone.config
+sudo chown www-data:www-data /var/www/boca/src/private/bocacm-timezone.config
+```
+
+**Provas criadas antes desta versão** continuam com o início antigo gravado, e a tela passa a
+mostrá-lo no horário local (por exemplo, 11:00 em vez de 14:00). Corrija a hora em **Contest** e
+clique em **Update Contest and All Sites**. Não faça isso durante uma prova.
 
 ### Opções na tela de Runs do admin
 
@@ -265,7 +293,8 @@ o que faz os navegadores baixarem o JavaScript novo em vez de usar o do cache.
 
 No passo 3, os arquivos que a versão instalada do BOCA-CM já tinha substituído vão aparecer
 como "differ", o que é esperado. Até a versão 1.0.0 eram `team/run.php`, `reload.js` e
-`footnote.php`; a 1.1.0 acrescenta `admin/run.php` e `private/autojudging.php`. Atenção só
+`footnote.php`; a 1.1.0 acrescenta `admin/run.php` e `private/autojudging.php`; a
+1.2.0, `globals.php`. Atenção só
 para um arquivo que o BOCA-CM nunca tinha substituído e aparece como "differ": esse foi
 modificado por outra pessoa ou vem de outra versão do BOCA.
 
@@ -287,7 +316,8 @@ Sem backup, reinstale o pacote, que restaura os arquivos originais:
 sudo apt-mark unhold boca-common
 sudo apt install --reinstall boca-common
 sudo rm -rf /var/www/boca/src/codemirror /var/www/boca/src/team/editor.js /var/www/boca/src/team/editor.css
-sudo rm -f /var/www/boca/src/bocacm.php /var/www/boca/src/private/bocacm-showtests-contest*.config
+sudo rm -f /var/www/boca/src/bocacm.php /var/www/boca/src/private/bocacm-showtests-contest*.config \
+  /var/www/boca/src/private/bocacm-timezone.config
 ```
 
 Nos dois casos, o banco de dados e as provas não são afetados. Reinicie os autojudges (passo

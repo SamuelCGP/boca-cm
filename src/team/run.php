@@ -318,7 +318,10 @@ if($redo) {
   $_SESSION['forceredo']=false;
   if(($st = DBSiteInfo($_SESSION["usertable"]["contestnumber"],$_SESSION["usertable"]["usersitenumber"])) == null)
     ForceLoad("../index.php");
-  $strtmp="<br>\n<table width=\"100%\" border=1>\n <tr>\n  <td><b>Run #</b></td>\n<td><b>Time</b></td>\n".
+  // BOCA-CM: refresh button, for teams that do not know the browser's reload key
+  $strtmp="<br>\n<center><input type=\"button\" value=\"Refresh results\" title=\"Reload this page to see new answers\" ".
+    "onclick=\"if(window.bocacmSave) bocacmSave(); document.location.reload();\"></center>\n".
+    "<br>\n<table width=\"100%\" border=1>\n <tr>\n  <td><b>Run #</b></td>\n<td><b>Time</b></td>\n".
     "  <td><b>Problem</b></td>\n  <td><b>Language</b></td>\n  <td><b>Answer</b></td>\n  <td><b>File</b></td>\n </tr>\n";
   $strcolors = "0";
   $cmlinesubmission = @file_get_contents($_SESSION["locr"] . $ds . "private" . $ds . 'run-using-command.config');
@@ -414,10 +417,10 @@ if($redo) {
       "    <label>Problem: <select id=\"bocacm-problem\"></select></label>\n".
       "    <label>Language: <select id=\"bocacm-language\"></select></label>\n".
       "    <label>Open file: <input type=\"file\" id=\"bocacm-open\"></label>\n".
+      "    <input type=\"button\" id=\"bocacm-send\" value=\"Send\">\n".
       "  </div>\n".
       "  <div id=\"bocacm-editor\"></div>\n".
       "  <noscript><p class=\"bocacm-warning\">The editor needs JavaScript.</p></noscript>\n".
-      "  <div id=\"bocacm-actions\"><input type=\"button\" id=\"bocacm-send\" value=\"Send\"></div>\n".
       "</div>\n".
       "<form name=\"form1\" enctype=\"multipart/form-data\" method=\"post\" action=\"". $runteam ."\" class=\"bocacm-hidden\">\n".
       "  <input type=hidden name=\"confirmation\" value=\"noconfirm\" />\n".

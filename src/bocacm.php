@@ -8,6 +8,17 @@
 //    (at your option) any later version.
 ////////////////////////////////////////////////////////////////////////////////
 
+// Without a time zone configured, PHP uses UTC: a start date typed as 14:00 in Brazil was taken
+// as 14:00 UTC (11:00 in Brasilia), so the contest began with 180 minutes already elapsed.
+// Order: private/bocacm-timezone.config (a name such as America/Manaus), then the time zone of
+// PHP/the server unless it is UTC, then America/Sao_Paulo. To really use UTC, write UTC in the file.
+function bocacmSetTimezone() {
+  $file = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'private' . DIRECTORY_SEPARATOR . 'bocacm-timezone.config';
+  $tz = is_readable($file) ? trim((string) @file_get_contents($file)) : '';
+  if($tz != '' && @date_default_timezone_set($tz)) return;
+  if(date('T') == 'UTC') date_default_timezone_set('America/Sao_Paulo');
+}
+
 // The autojudge prefixes its answer with "[passed/total] " (see private/autojudging.php).
 // Returns array(passed, total), or null when the answer has no test count (e.g. compilation
 // error, or a run judged by an autojudge without BOCA-CM).
